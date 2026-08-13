@@ -1,0 +1,41 @@
+{
+  "name": "@amlucas0xff/cli",
+  "type": "module",
+  "version": "0.1.0",
+  "description": "A command-line application",
+  "license": "MIT",
+  "files": [
+    "dist"
+  ],
+  "bin": {
+    "app": "./dist/cli.js"
+  },
+  "exports": {
+    "./package.json": "./package.json"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "packageManager": "pnpm@10.29.2",
+  "scripts": {
+    "build": "tsdown",
+    "check": "biome check .",
+    "check:fix": "biome check --write .",
+    "dev": "tsx src/cli.ts",
+    "lint:package": "publint",
+    "prepack": "pnpm build",
+    "release": "bumpp && pnpm publish",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.5.8",
+    "@types/node": "^22.10.0",
+    "bumpp": "^10.0.0",
+    "publint": "^0.3.0",
+    "tsdown": "^0.15.0",
+    "tsx": "^4.19.0",
+    "typescript": "^5.7.0",
+    "vitest": "^3.0.0"
+  }
+}

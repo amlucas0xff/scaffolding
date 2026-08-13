@@ -1,0 +1,6 @@
+references/
+.venv/
+node_modules/
+__pycache__/
+*.log
+.search-cache/

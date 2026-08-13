@@ -1,0 +1,221 @@
+# Decisões — Biblioteca de Scaffolding
+
+**Data:** 2026-08-13
+**Estado:** entrevista concluída. D1–D16 fechadas. Em execução.
+
+## Objetivo
+
+Parar de configurar projetos do zero. Manter uma biblioteca local de modelos
+prontos e de projetos de referência, em `~/dev/scaffolding/`.
+
+## Critério central
+
+O critério **não** é "o que eu já faço". É "qual é a prática correta".
+Os repositórios em `~/dev` servem apenas para decidir **quais** tecnologias
+entram na lista. Eles não definem **como** o modelo é construído.
+
+## Decisões fechadas
+
+### D1 — Resultado final: biblioteca local materializada
+Não é um relatório. Os projetos ficam em disco, prontos para uso.
+
+### D2 — Dois tipos de alvo, guardados de formas diferentes
+- **Repositório-modelo** → vira pasta em `templates/`.
+- **Gerador** (ex.: `create-next-app`, `uv init`) → vira uma linha em
+  `GENERATORS.md`, com o comando exato. Geradores não se clonam.
+
+### D3 — Aprendizado entra, com regra
+`rust-cli` e `bun-cli` entram como estudo. `bun` apenas para o caso de
+binário único (`bun build --compile`), nunca para bibliotecas.
+`poetry` **não** entra: sem benefício sobre `uv`.
+
+### D4 — Web são duas pastas, não uma
+`ts-web-next` (aplicação completa) e `ts-spa-vite` (interface simples).
+Um modelo de Next.js é ruim para uma SPA: obriga a remover coisas, e
+remover é mais lento do que acrescentar.
+
+### D5 — Shell é convenção, não pasta
+Um `scripts/` padrão dentro de **todos** os modelos: `set -euo pipefail`,
+leitura de argumentos, e `shellcheck` no CI. Justificativa pelo critério
+central: `shellcheck` é auditoria verificável, não opinião.
+
+### D6 — Hierarquia de autoridade
+Ordem de decisão, da mais forte para a mais fraca:
+
+1. **Padrão oficial** (PEP 621/517, campo `exports` do `package.json`,
+   layout de módulos Go). Falhar aqui = rejeitado.
+2. **Ferramentas de auditoria** executadas de verdade nos finalistas:
+   `publint`, `arethetypeswrong`, `ruff`, `mypy --strict`, `shellcheck`,
+   `staticcheck`.
+3. **Autores de referência** (ver D7).
+4. **Estrelas** — só para desempatar.
+
+**Regra anti-inchaço:** se uma configuração existe, ela deve se justificar.
+Modelos "best practice" com husky, commitlint, devcontainer e
+semantic-release são rejeitados por padrão. Em modelos, o correto é
+quase sempre **menos**, não mais.
+
+### D7 — Referências são pessoas, não repositórios
+Um nome só entra se a pessoa **mantém uma ferramenta que outros usam**.
+Escrever bons artigos não basta. Isto elimina criadores de conteúdo.
+
+Lista confirmada por dados em 2026-08-13 (existência, atividade, licença):
+
+| Área | Pessoa / grupo | Repositório |
+|---|---|---|
+| TS CLI | equipe opencode | `anomalyco/opencode` |
+| TS CLI | Mario Zechner | `earendil-works/pi` |
+| TS tipos | Matt Pocock | `mattpocock/ts-reset` |
+| TS npm | Sindre Sorhus | `sindresorhus/np`, `sindresorhus/execa` |
+| TS build | Anthony Fu / unjs | `antfu/eslint-config`, `unjs/unbuild` |
+| Python | Astral (Charlie Marsh) | `astral-sh/uv`, `astral-sh/ruff` |
+| Python | Simon Willison | `simonw/python-lib`, `simonw/click-app` |
+| Python | Hynek Schlawack | `python-attrs/attrs`, `hynek/structlog` |
+| Go CLI | Carlos A. Becker | `goreleaser/goreleaser` |
+| Go CLI | Charm | `charmbracelet/bubbletea`, `gum` |
+| Go CLI | spf13 | `spf13/cobra` |
+| Rust CLI | BurntSushi | `BurntSushi/ripgrep` |
+| Rust CLI | clap | `clap-rs/clap` |
+
+Mudanças de endereço detectadas: `sst/opencode` → `anomalyco/opencode`;
+`badlogic/pi-mono` → `earendil-works/pi`.
+
+Sem referência confiável para **web**. Nessa área vale só o padrão oficial
+mais auditoria, até haver dados.
+
+Nota factual: o Ghostty é escrito em **Zig**. Serve como referência de
+disciplina de engenharia, não como modelo para as tecnologias desta lista.
+
+### D8 — Duas áreas em disco
+
+```
+~/dev/scaffolding/
+├── references/     # clone raso (--depth 1). Você LÊ. Nunca copia.
+├── templates/      # eu escrevo. Você COPIA (cp -r).
+├── GENERATORS.md   # comandos de geradores
+└── DECISIONS.md    # este arquivo
+```
+
+As referências respondem **por quê**. Os modelos respondem **como começar**.
+Sem `references/`, em seis meses ninguém lembra por que uma configuração
+está ali.
+
+Custo aceito: `--depth 1` perde o histórico dos projetos de referência.
+
+### D9 — Duas fases
+
+**Fase 1 (agora):** `py-cli`, `py-api`, `ts-cli`, `ts-lib`, `go-cli`.
+**Fase 2 (depois de usar a fase 1):** `ts-web-next`, `ts-spa-vite`,
+`rust-cli`, `bun-cli`.
+
+As **referências são clonadas todas agora**. Clonar é barato; escrever
+modelo é caro.
+
+Motivos do corte:
+1. Modelos de web envelhecem rápido; talvez o gerador oficial vença o modelo.
+2. Aprendizado (`rust`, `bun`) não bloqueia trabalho.
+3. Cinco modelos executados e verificados valem mais do que nove não testados.
+
+### D10 — Definição de "pronto": auditado, não apenas escrito
+
+Um modelo só é aceito quando eu executo, de verdade:
+
+1. Instalação, build e testes dentro do modelo.
+2. As ferramentas de auditoria do D6: `publint` e `arethetypeswrong` (TS),
+   `ruff` e `mypy --strict` (Python), `shellcheck` (scripts),
+   `staticcheck` (Go). Passar limpo é obrigatório.
+
+Distribuição simulada, só onde publicar é o objetivo — `ts-lib`, `ts-cli`,
+`go-cli`: `npm publish --dry-run`, `goreleaser release --snapshot`.
+Não se aplica a `py-api`: uma API não vai para registro.
+
+Justificativa: o D6 exige regra verificável, não opinião. Entregar arquivos
+que "parecem certos" contradiria o critério central.
+
+### D11 — Busca ampla, como pedido originalmente
+Varredura ampla do GitHub, **superconjunto** da busca dirigida. Fazer a
+varredura sem fechar os buracos nomeados seria pior que qualquer opção isolada.
+
+Buracos nomeados a fechar:
+1. `py-api` não tem referência (verificar o modelo oficial do FastAPI).
+2. Web não tem referência (fase 2).
+3. O empacotamento em TypeScript está em transição (`tsup`, `unbuild`,
+   Rolldown). Decidir lendo as configurações atuais dos autores de
+   referência, nunca de memória — data de corte é maio de 2026.
+
+Os filtros de atualidade e licença do D6 rodam no servidor da API de busca
+do GitHub. O custo real está em ler os finalistas, não em varrer.
+
+### D12 — Escala da varredura e registro dos rejeitados
+~1.000 repositórios filtrados; ~15 por tecnologia lidos a fundo.
+
+`REJECTED.md` registra cada rejeitado com o motivo em uma linha. Barato de
+escrever durante a busca, caro de reconstruir depois. Mesma lógica do D8:
+guardar o **porquê**.
+
+### D13 — Um repositório único, público, com CI semanal
+`~/dev/scaffolding` vira um repositório no GitHub, público, com todos os
+modelos. Um fluxo de CI executa build, testes e auditorias de todos os
+modelos toda semana.
+
+Motivo: só assim o D10 vira permanente em vez de uma foto de 2026-08-13.
+Um modelo quebrado avisa enquanto você está livre, não no dia em que você
+começa um projeto.
+
+Recusado: um repositório-modelo por modelo. O botão "Use this template"
+multiplica a manutenção por nove para substituir um `cp -r`.
+
+`references/` fica no `.gitignore`. Um `sync-references.sh` recria os clones
+a partir da tabela do D7.
+
+### D14 — Um portão de aprovação, antes de escrever
+Depois da busca e antes de escrever qualquer modelo, apresentar uma página
+por modelo — build, lint, testes, CI — com o motivo e a evidência de cada
+escolha. Só escrever depois da aprovação.
+
+O portão existe porque estas escolhas são disputadas de verdade: build de TS
+(`tsup` / `unbuild` / Rolldown), lint de TS (ESLint+antfu / Biome / oxlint),
+testes (Vitest / `node:test`), tipos em Python (`mypy --strict` / `ty`),
+e cobra contra a biblioteca padrão em Go.
+
+Cada linha vem com evidência do D6, nunca como preferência pessoal.
+
+### D15 — Rastreio leve, não automático
+Cada modelo ganha um `README.md` com uma tabela curta:
+escolha → repositório de referência → commit (SHA) que foi lido.
+
+Os clones em `references/` ficam no último commit, **sem fixação**.
+Comparar é um `git log` manual, quando a dúvida aparecer.
+
+**Não construir** o detector automático de desvio. Motivo: o D6 aplicado a
+mim mesmo. Um aparato automático para nove modelos de uma pessoa é
+exatamente o tipo de inchaço que o D6 manda rejeitar nos outros. Construí-lo
+aqui seria incoerente.
+
+## Em aberto
+
+Nada. A árvore de decisões foi percorrida por inteiro (D1–D15).
+O que resta é execução.
+
+
+### D16 — Pilha aprovada no portão (2026-08-13)
+
+As oito decisões contestadas do `STACK-DECISIONS.md`, aprovadas em bloco:
+
+| # | Decisão | Escolha |
+|---|---|---|
+| 1 | Build TS | `tsdown` |
+| 2 | Lint TS | `biome` (uma ferramenta em vez de eslint+prettier) |
+| 3 | Build backend Python | `hatchling` |
+| 4 | CLI Python | `typer` |
+| 5 | Tipos Python | `mypy --strict`; `ty` anotado, não adotado |
+| 6 | CLI Go | `cobra` |
+| 7 | Release TS | `bumpp` |
+| 8 | Auditoria npm | `publint` sim; `arethetypeswrong` não |
+
+Menor: `Makefile` em vez de `Taskfile` no `go-cli` — `make` já está instalado.
+
+Nota honesta sobre a nº 8: **contraria a evidência de propósito**. Nenhuma das
+19 referências usa `publint`. O argumento que venceu: as referências são de
+gente que domina empacotamento npm; um modelo serve para quem não domina. A
+auditoria substitui a perícia que o usuário do modelo não tem.
