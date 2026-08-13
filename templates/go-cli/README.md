@@ -57,9 +57,15 @@ onde os comandos podem receber `SetOut`/`SetArgs` nos testes. É por isso que
 
 - `go build`, `go vet`, `go test -race` — passam
 - `staticcheck ./...` — limpo
+- `golangci-lint run` — 0 issues (22 linters)
 - `goreleaser release --snapshot` — gerou 6 arquivos: linux, darwin e
   windows, em amd64 e arm64
 - Binário testado: `greet`, `--loud`, `--version` e erro de argumento faltando
+
+Nota sobre `wrapcheck`: o linter exige que erros vindos de pacotes externos
+sejam embrulhados. Por isso `fmt.Fprintln` e `ExecuteContext` aparecem
+envoltos em `fmt.Errorf(..., %w)`. Isso não é enfeite — sem o embrulho, o
+`golangci-lint` falha.
 
 Nota: `goreleaser check` acusa "no remote configured" quando executado dentro
 desta pasta, porque ela não é um repositório git com remoto. Ao copiar o

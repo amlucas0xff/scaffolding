@@ -13,11 +13,14 @@ step "go vet"
 go vet ./...
 
 step "golangci-lint"
-if command -v golangci-lint >/dev/null; then
-  golangci-lint run
-else
-  printf 'golangci-lint not installed, skipping\n' >&2
+# Deliberately fatal when missing: an earlier version of this script skipped
+# the linter when it was absent, and two wrapcheck failures reached CI.
+if ! command -v golangci-lint >/dev/null; then
+  printf 'golangci-lint is required. Install it with:\n' >&2
+  printf '  go install github.com/golangci/golangci-lint/v2/cmd/golangci-lint@latest\n' >&2
+  exit 1
 fi
+golangci-lint run
 
 step "go test -race"
 go test -race ./...

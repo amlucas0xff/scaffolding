@@ -36,8 +36,10 @@ func newGreetCmd() *cobra.Command {
 			if loud {
 				message = strings.ToUpper(message)
 			}
-			_, err := fmt.Fprintln(cmd.OutOrStdout(), message)
-			return err
+			if _, err := fmt.Fprintln(cmd.OutOrStdout(), message); err != nil {
+				return fmt.Errorf("writing greeting: %w", err)
+			}
+			return nil
 		},
 	}
 	cmd.Flags().BoolVar(&loud, "loud", false, "shout the greeting")
@@ -46,5 +48,8 @@ func newGreetCmd() *cobra.Command {
 
 // Execute runs the root command.
 func Execute(ctx context.Context) error {
-	return newRootCmd().ExecuteContext(ctx)
+	if err := newRootCmd().ExecuteContext(ctx); err != nil {
+		return fmt.Errorf("running app: %w", err)
+	}
+	return nil
 }
