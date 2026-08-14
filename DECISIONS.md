@@ -1,7 +1,7 @@
 # Decisões — Biblioteca de Scaffolding
 
 **Data:** 2026-08-13
-**Estado:** entrevista concluída. D1–D16 fechadas. Em execução.
+**Estado:** D1–D16 fechadas na fase 1. D17–D21 fechadas na fase 2. Q1 em aberto.
 
 ## Objetivo
 
@@ -82,6 +82,26 @@ Mudanças de endereço detectadas: `sst/opencode` → `anomalyco/opencode`;
 
 Sem referência confiável para **web**. Nessa área vale só o padrão oficial
 mais auditoria, até haver dados.
+
+**Atualização de 2026-08-13 (fase 2), depois da varredura de web.**
+
+A lacuna estava mal formulada. Eu procurava alguém que mantivesse um *modelo*
+de arquitetura web. Isso não existe.
+
+O que existe, e passa no critério da D7, é gente que mantém ferramenta de
+**cobertura de fronteira** — a parte mecanizável do problema:
+
+| Área | Pessoa / grupo | Repositório | ⭐ |
+|---|---|---|---|
+| Fronteira de módulos | Sander Verweij | `sverweij/dependency-cruiser` | 7.057 |
+| Arquitetura de front-end | grupo Feature-Sliced | `feature-sliced/steiger` | 403 |
+
+Os dois são MIT e ativos em 2026-08. Verificados na varredura de web.
+
+Isto **não** fecha a lacuna de arquitetura de aplicação — para essa camada
+valem Ousterhout (arquitetura) e Pocock (compilador), mais padrão oficial e
+auditoria. Ver D19. Mas fecha a lacuna de *cobertura*, e tem consequência
+prática: ver a pergunta aberta no fim deste arquivo.
 
 Nota factual: o Ghostty é escrito em **Zig**. Serve como referência de
 disciplina de engenharia, não como modelo para as tecnologias desta lista.
@@ -219,3 +239,113 @@ Nota honesta sobre a nº 8: **contraria a evidência de propósito**. Nenhuma da
 19 referências usa `publint`. O argumento que venceu: as referências são de
 gente que domina empacotamento npm; um modelo serve para quem não domina. A
 auditoria substitui a perícia que o usuário do modelo não tem.
+
+## Fase 2
+
+### D17 — `ts-web-next` é modelo, e o gerador semeia (2026-08-13)
+
+Revoga a dúvida aberta na D4 e na D9: "talvez o gerador oficial vença o
+modelo".
+
+A resposta, com dados: o `create-next-app` vence na parte **perecível** — o
+esqueleto `app/`, o `next.config.ts`, as versões. O modelo vence na parte que
+**dura** — onde o código de domínio mora e quem cobra isso.
+
+O modelo registra o comando exato de `create-next-app` que o semeou. Quando o
+esqueleto envelhecer, gere de novo e traga a arquitetura junto.
+
+### D18 — Escopo do `ts-web-next`: fatia vertical sem banco
+
+Três opções foram pesadas:
+
+| Opção | Módulo de exemplo | Banco | Veredito |
+|---|---|---|---|
+| 1 | vazio, tipos `never` | nenhum | executa nada |
+| **1.5** | **implementado, estado privado** | **nenhum** | **escolhida** |
+| 2 | implementado | PostgreSQL | congela ORM no modelo |
+
+A opção 2 satisfaz a D10, mas obriga todo projeto futuro a começar com um
+banco escolhido. A D6 chama isso de inchaço. A opção 1 evita o inchaço, mas
+entrega um modelo em que nada roda.
+
+A 1.5 pega os dois: o Módulo guarda o estado numa `Map` privada, **sem porta
+de repositório**. Trocar por um banco é mudança interna, e a Interface não
+muda. É a própria arquitetura respondendo à pergunta.
+
+Lacuna assumida e registrada no README do modelo: com um Módulo só, não há
+composição entre Módulos, transações nem outbox.
+
+### D19 — Arquitetura vem do livro, não do repositório
+
+O `~/dev/pokemon_cards` foi a origem material do mecanismo. Ele **não** é a
+autoridade.
+
+Pelo critério central, um repositório do usuário não decide como um modelo é
+construído. O que legitima a escolha é a origem publicada: *A Philosophy of
+Software Design*, de John Ousterhout. O `pokemon_cards` entra na proveniência
+como mecanização, com o SHA `09c4d92`.
+
+Correção de atribuição feita na mesma sessão: Módulos profundos são de
+Ousterhout, não de Matt Pocock. O Pocock aparece noutra camada — o rigor do
+`tsconfig.json`, conferido contra o TSConfig Cheat Sheet em 2026-08-13.
+
+### D20 — Pilha do `ts-web-next`, aprovada no portão (2026-08-13)
+
+| # | Decisão | Escolha |
+|---|---|---|
+| 1 | Compilador | TypeScript `7.0.2` — probe: `next build` compila |
+| 2 | Bundler do build | Turbopack, padrão do Next 16 |
+| 3 | Esqueleto | `create-next-app@16.3.1`, versionado no modelo |
+| 4 | Forma | Pacote único, sem workspace pnpm |
+| 5 | Análise de entrada | `zod` `4.4.3`, só nos Adapters |
+| 6 | Seam do relógio | Escrito à mão, sem biblioteca |
+| 7 | Gerador | Reescrito menor: 218 linhas contra 554 do original |
+| 8 | Auditoria | Sete verificações, todas fatais. Sem `publint` |
+
+O `--webpack` do `pokemon_cards` **não** foi copiado: é contorno de
+OpenTelemetry, e este modelo não tem OpenTelemetry.
+
+### D21 — A varredura de web foi feita (2026-08-13)
+
+A fase 1 varreu 942 repositórios e não cobriu web, porque a D9 adiou os
+modelos de web. O `ts-web-next` foi escrito **antes** da varredura. Isso
+inverteu a ordem que a D11 pede.
+
+A varredura foi feita depois, e não mudou o resultado: 448 repositórios
+únicos, e **zero** que cobrem fronteira de Módulo numa aplicação Next.js.
+Registro completo em `REJECTED.md`. Script em `scripts/sweep-web.sh`.
+
+O achado: os dois mundos não se tocam. Nenhum repositório aparece nos dois
+blocos da busca. O mundo de Next.js é produto SaaS. O mundo de disciplina de
+arquitetura é back-end, e nem é de TypeScript — 68 dos resultados são C#.
+
+Único concorrente direto: `0xkuze/next-hexagonal-architecture`, 66 estrelas,
+cujo ESLint inteiro é `{"extends": "next/core-web-vitals"}`. Nada cobre nada.
+
+## Pergunta aberta
+
+### Q1 — `dependency-cruiser` no lugar do verificador escrito à mão?
+
+O `ts-web-next` usa `tools/check-boundary.mjs`: 118 linhas, zero dependências,
+mensagens no vocabulário do projeto.
+
+A varredura achou `sverweij/dependency-cruiser`: 7.057 estrelas, MIT, ativo.
+Pela hierarquia da D6, ferramenta de auditoria (nível 2) vence código próprio.
+
+| Regra do verificador | `dependency-cruiser` faz? |
+|---|---|
+| Implementação só do próprio Módulo e da composição | sim |
+| Entre Módulos, só pelo `index` | sim |
+| Módulo não importa `next`/`react` | sim |
+| Módulo não importa `app/` | sim |
+| `index.ts` público exporta **só tipos** | **não** — é regra de exportação |
+
+A favor de trocar: ferramenta mantida por outros, mensagens melhores, e ele
+desenha o grafo de dependências.
+
+A favor de manter: zero dependências, exatamente as regras necessárias, e as
+mensagens ensinam o vocabulário — o modelo serve para aprender a regra.
+
+Em qualquer caso, a quinta regra continua sendo código próprio.
+
+Não decidido. Precisa do portão D14.

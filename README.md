@@ -17,8 +17,9 @@ cp -r ~/dev/scaffolding/templates/py-cli meu-projeto
 | [`templates/ts-lib`](templates/ts-lib) | Biblioteca em TypeScript | pnpm, tsdown, biome, vitest, bumpp, publint |
 | [`templates/ts-cli`](templates/ts-cli) | Programa de terminal em TypeScript | pnpm, tsdown, biome, vitest, bumpp, publint |
 | [`templates/go-cli`](templates/go-cli) | Programa de terminal em Go | cobra, golangci-lint, goreleaser |
+| [`templates/ts-web-next`](templates/ts-web-next) | Aplicação web com Módulos profundos | pnpm, Next 16, React 19, TS 7, biome, vitest, zod |
 
-Fase 2, ainda não escritos: `ts-web-next`, `ts-spa-vite`, `rust-cli`, `bun-cli`.
+Fase 2, ainda não escritos: `ts-spa-vite`, `rust-cli`, `bun-cli`.
 
 ## Como isto foi decidido
 
@@ -56,6 +57,18 @@ existe scaffold bom no GitHub.**
 
 Por isso os modelos foram **escritos**, extraindo convenções de produtos
 reais, e não adotados de repositórios-modelo.
+
+Segunda varredura, para o modelo de web: **636 resultados, 448 repositórios
+únicos**. Mesmo resultado negativo, por um caminho diferente.
+
+Os dois mundos não se tocam. Nenhum repositório aparece nos dois blocos da
+busca. O mundo de modelos de Next.js é produto SaaS pronto. O mundo de
+disciplina de arquitetura é back-end, e nem é de TypeScript — 68 dos
+resultados são C#.
+
+Um único repositório em 448 combina Next.js com arquitetura declarada:
+`0xkuze/next-hexagonal-architecture`, 66 estrelas, sem nada que cubra a
+fronteira.
 
 ## Referências
 

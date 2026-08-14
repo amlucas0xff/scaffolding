@@ -37,7 +37,7 @@ Aviso: `simonw/click-app` teve o último envio em 2025-10-09.
 ## TypeScript e web
 
 ```bash
-# Next.js — o gerador oficial vence o modelo (D4/D9)
+# Next.js — o gerador semeia; o modelo ts-web-next continua (D17)
 pnpm create next-app@latest meu-app
 
 # Vite — SPA
@@ -47,9 +47,19 @@ pnpm create vite@latest meu-app
 pnpm create astro@latest meu-site
 ```
 
-Motivo de preferir o gerador no Next.js: as versões mudam rápido demais.
-Um modelo clonado hoje fica velho em poucos meses. Esta escolha será
-reavaliada na fase 2, com dados.
+**Reavaliado em 2026-08-13, com dados.** A resposta antiga era "o gerador
+vence o modelo, porque as versões mudam rápido demais". Isso continua certo
+para o **esqueleto** do Next.js, e continua errado como conclusão geral.
+
+O que o `create-next-app` entrega é `app/`, `next.config.ts` e três
+dependências. Isso envelhece, e regenerar é barato. O que ele **não** entrega
+é onde o código de domínio vai morar — e isso não envelhece.
+
+Por isso o `templates/ts-web-next` existe e o seu README registra o comando
+exato de `create-next-app` que semeou o esqueleto. O gerador faz a parte
+perecível. O modelo guarda a parte que dura.
+
+Nota factual: o `create-next-app@16.3.1` já aceita `--biome`.
 
 ## Go
 

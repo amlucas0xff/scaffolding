@@ -65,6 +65,29 @@ jobs:
       - run: pnpm lint:package
       - run: npm publish --dry-run
 
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: templates/ts-web-next
+    steps:
+      - uses: actions/checkout@v5
+      - uses: pnpm/action-setup@v4
+        with:
+          package_json_file: templates/ts-web-next/package.json
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+          cache: pnpm
+          cache-dependency-path: templates/ts-web-next/pnpm-lock.yaml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm check
+      - run: pnpm scaffold:check
+      - run: pnpm boundary:check
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm build
+
   go:
     runs-on: ubuntu-latest
     defaults:

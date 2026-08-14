@@ -1,0 +1,9 @@
+/**
+ * Parsed, typed configuration owned by the {{MODULE_TITLE}} Module.
+ *
+ * Parse it once at startup and fail closed. The caller never passes policy
+ * that belongs here.
+ */
+export type {{TYPE_PREFIX}}Config = Readonly<{
+  readonly scaffoldOnly?: never;
+}>;

@@ -1,0 +1,43 @@
+{
+  "compilerOptions": {
+    // Base — Matt Pocock, TSConfig Cheat Sheet
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "target": "ES2023",
+    "allowJs": true,
+    "resolveJsonModule": true,
+    "moduleDetection": "force",
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+
+    // Strictness — cheat sheet
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+
+    // Added beyond the cheat sheet. See README, "Overrides".
+    "exactOptionalPropertyTypes": true,
+    "noFallthroughCasesInSwitch": true,
+
+    // Not transpiling — a bundler does it
+    "module": "preserve",
+    "noEmit": true,
+
+    // Running in the DOM
+    "lib": ["ES2023", "DOM", "DOM.Iterable"],
+
+    // Required by Next.js. `next build` rewrites these if they are absent.
+    "jsx": "react-jsx",
+    "incremental": true,
+    "plugins": [{ "name": "next" }],
+    "paths": { "@/*": ["./*"] }
+  },
+  "include": [
+    "next-env.d.ts",
+    "**/*.ts",
+    "**/*.tsx",
+    ".next/types/**/*.ts",
+    ".next/dev/types/**/*.ts"
+  ],
+  "exclude": ["node_modules"]
+}

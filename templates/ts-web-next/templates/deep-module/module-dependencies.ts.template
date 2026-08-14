@@ -1,0 +1,11 @@
+/**
+ * Private Implementation dependencies for the {{MODULE_TITLE}} Module.
+ *
+ * This type is not part of {{INTERFACE_NAME}}.
+ *
+ * Add a port here only for a Seam that varies for real. Storage is not a Seam
+ * by default — keep it private inside the Implementation.
+ */
+export type {{TYPE_PREFIX}}Dependencies = Readonly<{
+  readonly scaffoldOnly?: never;
+}>;
