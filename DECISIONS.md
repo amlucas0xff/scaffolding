@@ -1,7 +1,7 @@
 # Decisões — Biblioteca de Scaffolding
 
 **Data:** 2026-08-13
-**Estado:** D1–D16 fechadas na fase 1. D17–D20 fechadas na fase 2.
+**Estado:** D1–D16 fechadas na fase 1. D17–D21 fechadas na fase 2. Q1 em aberto.
 
 ## Objetivo
 
@@ -83,11 +83,25 @@ Mudanças de endereço detectadas: `sst/opencode` → `anomalyco/opencode`;
 Sem referência confiável para **web**. Nessa área vale só o padrão oficial
 mais auditoria, até haver dados.
 
-**Atualização de 2026-08-13 (fase 2).** A lacuna continua aberta: não existe
-uma pessoa que mantenha uma ferramenta de arquitetura web que outros usem.
-O `ts-web-next` foi construído sem inventar uma. No lugar dela ficaram
-autoridades reais de camadas mais estreitas — Ousterhout para a arquitetura,
-Pocock para o compilador — mais o padrão oficial e a auditoria. Ver D19.
+**Atualização de 2026-08-13 (fase 2), depois da varredura de web.**
+
+A lacuna estava mal formulada. Eu procurava alguém que mantivesse um *modelo*
+de arquitetura web. Isso não existe.
+
+O que existe, e passa no critério da D7, é gente que mantém ferramenta de
+**cobertura de fronteira** — a parte mecanizável do problema:
+
+| Área | Pessoa / grupo | Repositório | ⭐ |
+|---|---|---|---|
+| Fronteira de módulos | Sander Verweij | `sverweij/dependency-cruiser` | 7.057 |
+| Arquitetura de front-end | grupo Feature-Sliced | `feature-sliced/steiger` | 403 |
+
+Os dois são MIT e ativos em 2026-08. Verificados na varredura de web.
+
+Isto **não** fecha a lacuna de arquitetura de aplicação — para essa camada
+valem Ousterhout (arquitetura) e Pocock (compilador), mais padrão oficial e
+auditoria. Ver D19. Mas fecha a lacuna de *cobertura*, e tem consequência
+prática: ver a pergunta aberta no fim deste arquivo.
 
 Nota factual: o Ghostty é escrito em **Zig**. Serve como referência de
 disciplina de engenharia, não como modelo para as tecnologias desta lista.
@@ -290,3 +304,48 @@ Ousterhout, não de Matt Pocock. O Pocock aparece noutra camada — o rigor do
 
 O `--webpack` do `pokemon_cards` **não** foi copiado: é contorno de
 OpenTelemetry, e este modelo não tem OpenTelemetry.
+
+### D21 — A varredura de web foi feita (2026-08-13)
+
+A fase 1 varreu 942 repositórios e não cobriu web, porque a D9 adiou os
+modelos de web. O `ts-web-next` foi escrito **antes** da varredura. Isso
+inverteu a ordem que a D11 pede.
+
+A varredura foi feita depois, e não mudou o resultado: 448 repositórios
+únicos, e **zero** que cobrem fronteira de Módulo numa aplicação Next.js.
+Registro completo em `REJECTED.md`. Script em `scripts/sweep-web.sh`.
+
+O achado: os dois mundos não se tocam. Nenhum repositório aparece nos dois
+blocos da busca. O mundo de Next.js é produto SaaS. O mundo de disciplina de
+arquitetura é back-end, e nem é de TypeScript — 68 dos resultados são C#.
+
+Único concorrente direto: `0xkuze/next-hexagonal-architecture`, 66 estrelas,
+cujo ESLint inteiro é `{"extends": "next/core-web-vitals"}`. Nada cobre nada.
+
+## Pergunta aberta
+
+### Q1 — `dependency-cruiser` no lugar do verificador escrito à mão?
+
+O `ts-web-next` usa `tools/check-boundary.mjs`: 118 linhas, zero dependências,
+mensagens no vocabulário do projeto.
+
+A varredura achou `sverweij/dependency-cruiser`: 7.057 estrelas, MIT, ativo.
+Pela hierarquia da D6, ferramenta de auditoria (nível 2) vence código próprio.
+
+| Regra do verificador | `dependency-cruiser` faz? |
+|---|---|
+| Implementação só do próprio Módulo e da composição | sim |
+| Entre Módulos, só pelo `index` | sim |
+| Módulo não importa `next`/`react` | sim |
+| Módulo não importa `app/` | sim |
+| `index.ts` público exporta **só tipos** | **não** — é regra de exportação |
+
+A favor de trocar: ferramenta mantida por outros, mensagens melhores, e ele
+desenha o grafo de dependências.
+
+A favor de manter: zero dependências, exatamente as regras necessárias, e as
+mensagens ensinam o vocabulário — o modelo serve para aprender a regra.
+
+Em qualquer caso, a quinta regra continua sendo código próprio.
+
+Não decidido. Precisa do portão D14.

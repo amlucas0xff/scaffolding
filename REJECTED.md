@@ -94,3 +94,85 @@ Para quatro das cinco pastas da fase 1, **não existe modelo bom no GitHub**:
 
 Isto confirma a decisão D8. A prática correta não está em repositórios-modelo.
 Ela está dentro dos projetos de referência do D7, que são produtos, não modelos.
+
+---
+
+# Varredura de web (fase 2)
+
+Varredura de 2026-08-13, feita depois de escrever o `ts-web-next`.
+636 resultados, **448 repositórios únicos**. Mesmos filtros de servidor.
+Script: `scripts/sweep-web.sh`.
+
+A fase 1 não cobriu web: a D9 adiou os modelos de web, então a busca nunca
+rodou. Isto fecha o buraco.
+
+A varredura fez **duas** perguntas, não uma:
+
+1. Existe um bom scaffold de Next.js? — a pergunta de ferramenta.
+2. Existe algo que **cobre** fronteira de Módulo numa aplicação web? — a
+   pergunta que importa.
+
+## O achado principal: os dois mundos não se tocam
+
+Zero repositórios aparecem nos dois blocos da busca.
+
+O bloco de web é SaaS: Tailwind, Shadcn, autenticação, Stripe, painel de
+administração. O bloco de arquitetura é back-end, e nem é de TypeScript —
+68 repositórios em C#, 26 em Kotlin, 16 em Java. Dos 44 em TypeScript, quase
+todos são NestJS, Fastify ou Express.
+
+Em 448 repositórios, **um** combina Next.js com uma arquitetura declarada:
+`0xkuze/next-hexagonal-architecture`, com 66 estrelas.
+
+## Rejeições nomeadas
+
+| Repositório | ⭐ | Motivo da rejeição |
+|---|---|---|
+| `ixartz/Next-js-Boilerplate` | 13.044 | `commitlint`, `lefthook`, `crowdin`, `checkly`, `knip`, Storybook. Inchaço nomeado na D6 |
+| `vercel/next-forge` | 7.647 | Hoje é um CLI (`bin: next-forge`), logo é **gerador**, não modelo (D2). 21 pacotes de infraestrutura |
+| `Blazity/next-enterprise` | 7.439 | `semantic-release`, `pre-commit`, `git-conventional-commits`. Três rejeições explícitas da D6 |
+| `ixartz/SaaS-Boilerplate` | 7.356 | Produto SaaS pronto, não modelo de partida |
+| `t3-oss/create-t3-turbo` | 6.097 | Gerador, não modelo. Já coberto pelo `GENERATORS.md` |
+| `boxyhq/saas-starter-kit` | 4.902 | "Enterprise SaaS" — produto, não modelo |
+| `theodorusclarence/ts-nextjs-tailwind-starter` | 3.416 | **Sem licença** |
+| `bitloops/ddd-hexagonal-cqrs-es-eda` | 1.433 | Exemplo de DDD/CQRS/Event Sourcing, não modelo de partida. Back-end |
+| `yurisldk/realworld-react-fsd` | 530 | Feature-Sliced Design real, mas em webpack + React puro. O `dependency-cruiser` dele só proíbe ciclo |
+| `0xkuze/next-hexagonal-architecture` | 66 | Ver abaixo. Único concorrente direto |
+
+### Sobre o único concorrente direto
+
+`0xkuze/next-hexagonal-architecture` tem `src/modules/<nome>/{application,domain}`
+e um contêiner de injeção em `src/lib/container.ts`.
+
+Dois motivos para não adotá-lo:
+
+1. **Nada cobre a fronteira.** O `.eslintrc.json` inteiro é
+   `{"extends": "next/core-web-vitals"}`. A arquitetura é convenção escrita,
+   e nada reprova quem furar.
+2. **Camada por Módulo é o oposto de Módulo profundo.** Dividir cada Módulo
+   em `application` e `domain` multiplica arquivos rasos. A regra 7 do
+   `deep-module-construction-rules.md` proíbe exatamente isso.
+
+66 estrelas e último envio em 2026-04-15.
+
+## O resultado é negativo de novo
+
+Para o `ts-web-next`, **não existe modelo bom no GitHub**.
+
+O que existe é abundante e é outra coisa: modelo de produto SaaS. Ele entrega
+autenticação, pagamento e painel. Ele não entrega onde o código de domínio
+mora, nem quem cobra isso.
+
+Mesma conclusão da fase 1, por um caminho diferente. Confirma a D8 e a D17.
+
+## O que a varredura encontrou de bom — e mudou uma decisão
+
+A busca por disciplina de arquitetura achou duas ferramentas mantidas, que
+outros usam. Pela D7, isso é referência válida:
+
+| Ferramenta | ⭐ | O que faz |
+|---|---|---|
+| `sverweij/dependency-cruiser` | 7.057 | Valida regras de dependência entre pastas. MIT, ativo |
+| `feature-sliced/steiger` | 403 | Linter de estrutura de arquivos e arquitetura. MIT, ativo |
+
+Ver a nota na D7 do `DECISIONS.md`.

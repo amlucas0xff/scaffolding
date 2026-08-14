@@ -58,6 +58,18 @@ existe scaffold bom no GitHub.**
 Por isso os modelos foram **escritos**, extraindo convenções de produtos
 reais, e não adotados de repositórios-modelo.
 
+Segunda varredura, para o modelo de web: **636 resultados, 448 repositórios
+únicos**. Mesmo resultado negativo, por um caminho diferente.
+
+Os dois mundos não se tocam. Nenhum repositório aparece nos dois blocos da
+busca. O mundo de modelos de Next.js é produto SaaS pronto. O mundo de
+disciplina de arquitetura é back-end, e nem é de TypeScript — 68 dos
+resultados são C#.
+
+Um único repositório em 448 combina Next.js com arquitetura declarada:
+`0xkuze/next-hexagonal-architecture`, 66 estrelas, sem nada que cubra a
+fronteira.
+
 ## Referências
 
 Os projetos de referência não entram no controle de versão. Para trazê-los:

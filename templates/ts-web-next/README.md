@@ -65,6 +65,27 @@ mexe. É isso que a Profundidade compra.
 O único Seam é o relógio, em `src/platform/clock/`. Ele varia de verdade:
 produção lê a máquina, teste decide que horas são.
 
+## Os dois níveis de teste
+
+| Pasta | O que verifica | Como |
+|---|---|---|
+| `tests/contract/` | As regras do Módulo | Pela Interface pública, com relógio fixo |
+| `tests/adapter/` | Só o transporte | Chama o route handler direto, sem servidor |
+
+A separação é a regra 4 em forma de teste. Nenhuma regra sobre convite aparece
+em `tests/adapter/`: lá só existe status HTTP, formato da resposta e quem é o
+chamador. Se você precisar afirmar uma regra de negócio num teste de Adapter, o
+Adapter ganhou regra que não é dele.
+
+## Configuração
+
+| Variável | Padrão | O que é |
+|---|---|---|
+| `INVITE_VALIDITY_MINUTES` | `60` | Quanto tempo um convite vale. Inteiro positivo |
+
+Lida uma vez, na partida, em `src/composition/runtime.ts`. Valor inválido
+derruba a aplicação em vez de assumir um padrão silencioso.
+
 ## Proveniência (D15)
 
 | Escolha | Referência | Versão / SHA lido |
@@ -129,9 +150,9 @@ Em 2026-08-13, neste modelo, tudo abaixo rodou e passou:
 |---|---|
 | `biome check` | 27 arquivos, sem erro |
 | `scaffold:check` | 1 contrato bate com a árvore |
-| `boundary:check` | 19 arquivos respeitam a fronteira |
+| `boundary:check` | 20 arquivos respeitam a fronteira |
 | `tsc --noEmit` (TypeScript 7.0.2) | sem erro |
-| `vitest run` | 17 testes |
+| `vitest run` | 31 testes — 17 de contrato, 14 de Adapter |
 | `next build` (Turbopack) | 6 rotas |
 | `shellcheck` | sem aviso |
 
@@ -141,4 +162,18 @@ Além disso, o mecanismo foi provado, não apenas escrito:
 - chamar esse Módulo gerado **falhou na compilação**, com
   `TS2345: Argument of type '{...}' is not assignable to parameter of type 'never'`;
 - importar a Implementação a partir de `app/` **reprovou** no `boundary:check`;
-- exportar um valor do `index.ts` público **reprovou** no `boundary:check`.
+- exportar um valor do `index.ts` público **reprovou** no `boundary:check`;
+- trocar um status de `409` para `200` num Adapter **reprovou** nos testes.
+
+## Por que este modelo foi escrito, e não adotado
+
+Varredura do GitHub em 2026-08-13: 636 resultados, 448 repositórios únicos.
+Registro completo em `REJECTED.md` do repositório.
+
+Zero repositórios aparecem nos dois blocos da busca. O mundo de modelos de
+Next.js é produto SaaS pronto. O mundo de disciplina de arquitetura é
+back-end, e nem é de TypeScript — 68 dos resultados são C#.
+
+Um único repositório em 448 combina Next.js com arquitetura declarada:
+`0xkuze/next-hexagonal-architecture`, 66 estrelas, cujo ESLint inteiro é
+`{"extends": "next/core-web-vitals"}`. Nada cobre nada.

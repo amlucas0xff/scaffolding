@@ -17,3 +17,6 @@ go-cli	charmbracelet/gum	7423ddf
 go-cli	spf13/cobra	adbc881
 rust-cli	BurntSushi/ripgrep	3fce3b5
 rust-cli	clap-rs/clap	5b81f10
+ts-web-next	amlucas0xff/pokemon_cards	09c4d92
+ts-web-next	sverweij/dependency-cruiser	n/a-2026-08-13
+ts-web-next	feature-sliced/steiger	n/a-2026-08-13

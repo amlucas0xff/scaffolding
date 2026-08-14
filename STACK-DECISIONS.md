@@ -147,3 +147,57 @@ Nenhuma tem resposta única na evidência. Preciso da sua escolha.
    `np` (sindresorhus).
 8. **Auditoria de pacote npm:** incluir `publint` + `arethetypeswrong` mesmo
    sem nenhuma referência usá-los, ou seguir a evidência e deixar de fora?
+
+---
+
+# Fase 2
+
+## `ts-web-next`
+
+A varredura de web (448 repositórios, ver `REJECTED.md`) encontrou **zero**
+modelos que cobrem fronteira de Módulo numa aplicação Next.js. Este modelo é
+derivado, não adotado.
+
+| Item | Proposta | Evidência |
+|---|---|---|
+| Gerenciador | `pnpm` | coerência com `ts-lib` e `ts-cli` |
+| Framework | Next 16.3.1, App Router | padrão oficial; `create-next-app` semeia |
+| Build | Turbopack, padrão do Next 16 | probe local: compila em 1,8 s, 6 rotas |
+| Compilador | TypeScript 7.0.2 | é o `latest` no npm; probe: `next build` passa |
+| Lint | `biome` 2.5.8 | herdado do `ts-lib`. `create-next-app@16.3.1` já aceita `--biome` |
+| Testes | `vitest` 4.1.10 | herdado do `ts-lib` |
+| Análise de entrada | `zod` 4.4.3 | só nos Adapters, pela regra 4 |
+| Forma | pacote único, sem workspace | um só app não paga o custo de workspace (D6) |
+| Arquitetura | Módulos profundos | Ousterhout; mecanização lida em `pokemon_cards@09c4d92` |
+| Cobertura de fronteira | `tools/check-boundary.mjs`, 118 linhas | **contestado — ver abaixo** |
+| Persistência | nenhuma | D18: congelar um ORM no modelo é inchaço |
+
+### Rigor do `tsconfig.json`
+
+Base lida no TSConfig Cheat Sheet do Matt Pocock, em 2026-08-13.
+
+Três desvios, todos declarados no README do modelo:
+
+| Desvio | Motivo |
+|---|---|
+| `+ exactOptionalPropertyTypes` | os resultados tipados dependem de opcional que não mente |
+| `+ noFallthroughCasesInSwitch` | os Adapters usam `switch` exaustivo sobre o resultado |
+| `target: ES2023`, não `ES2022` | coerência com o `ts-lib` venceu fidelidade literal |
+
+### Configuração de ambiente
+
+`INVITE_VALIDITY_MINUTES` — inteiro positivo, padrão 60. Lido uma vez, na
+partida, em `src/composition/runtime.ts`. Falha fechada.
+
+### O item contestado: cobertura de fronteira
+
+O modelo usa um verificador escrito à mão, de 118 linhas e zero dependências.
+
+A varredura de web achou uma alternativa mantida: `sverweij/dependency-cruiser`
+(7.057 ⭐, MIT, ativo). Pela D6, ferramenta de auditoria vence opinião própria.
+
+Das cinco regras do verificador, quatro são regras de grafo de importação, e o
+`dependency-cruiser` faz as quatro. A quinta — "o `index.ts` público exporta só
+tipos" — é regra de exportação, e ele não faz.
+
+Decisão pendente. Ver a pergunta aberta no fim do `DECISIONS.md`.
