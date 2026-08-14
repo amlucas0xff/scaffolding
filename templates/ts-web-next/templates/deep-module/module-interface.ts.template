@@ -1,0 +1,16 @@
+/**
+ * Public Interface for the {{MODULE_TITLE}} Module.
+ *
+ * Contract: {{CONTRACT_PATH}}
+ *
+ * Scaffold inputs and results are `never`. An unfinished operation is
+ * impossible to call. Replace each pair once its observable contract is
+ * defined — not before.
+ */
+{{OPERATION_TYPES}}
+
+export type {{TYPE_PREFIX}}OutcomeCode = never;
+
+export type {{INTERFACE_NAME}} = Readonly<{
+{{OPERATION_MEMBERS}}
+}>;

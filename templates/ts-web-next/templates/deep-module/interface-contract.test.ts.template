@@ -1,0 +1,13 @@
+import { describe, it } from "vitest";
+
+import type { {{INTERFACE_NAME}} } from "../../../src/modules/{{MODULE_SLUG}}";
+
+const operations = [
+{{OPERATION_NAMES}}
+] as const satisfies readonly (keyof {{INTERFACE_NAME}})[];
+
+describe("{{INTERFACE_NAME}}", () => {
+  for (const operation of operations) {
+    it.todo(`${operation} is verified through the public Interface`);
+  }
+});

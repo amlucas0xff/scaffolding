@@ -1,0 +1,9 @@
+/**
+ * Type-only public surface for the {{MODULE_TITLE}} Module.
+ *
+ * Never export the Implementation, its configuration, its dependencies, or an
+ * Adapter from this file.
+ */
+export type {
+{{TYPE_EXPORTS}}
+} from "./{{MODULE_SLUG}}-interface";

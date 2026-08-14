@@ -1,0 +1,18 @@
+import type { {{INTERFACE_NAME}} } from "../{{MODULE_SLUG}}-interface";
+import type { {{TYPE_PREFIX}}Config } from "./{{MODULE_SLUG}}-config";
+import type { {{TYPE_PREFIX}}Dependencies } from "./{{MODULE_SLUG}}-dependencies";
+
+/**
+ * Composition entry for the private {{MODULE_TITLE}} Implementation.
+ *
+ * Replace this fail-closed scaffold as operations are implemented. Callers
+ * import only {{INTERFACE_NAME}}, from the Module's public index.
+ */
+export function create{{TYPE_PREFIX}}Module(
+  _config: {{TYPE_PREFIX}}Config,
+  _dependencies: {{TYPE_PREFIX}}Dependencies,
+): {{INTERFACE_NAME}} {
+  throw new Error(
+    "{{MODULE_TITLE}} Module is scaffolded but has no Implementation",
+  );
+}

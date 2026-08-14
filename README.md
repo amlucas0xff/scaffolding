@@ -17,8 +17,9 @@ cp -r ~/dev/scaffolding/templates/py-cli meu-projeto
 | [`templates/ts-lib`](templates/ts-lib) | Biblioteca em TypeScript | pnpm, tsdown, biome, vitest, bumpp, publint |
 | [`templates/ts-cli`](templates/ts-cli) | Programa de terminal em TypeScript | pnpm, tsdown, biome, vitest, bumpp, publint |
 | [`templates/go-cli`](templates/go-cli) | Programa de terminal em Go | cobra, golangci-lint, goreleaser |
+| [`templates/ts-web-next`](templates/ts-web-next) | Aplicação web com Módulos profundos | pnpm, Next 16, React 19, TS 7, biome, vitest, zod |
 
-Fase 2, ainda não escritos: `ts-web-next`, `ts-spa-vite`, `rust-cli`, `bun-cli`.
+Fase 2, ainda não escritos: `ts-spa-vite`, `rust-cli`, `bun-cli`.
 
 ## Como isto foi decidido
 
